@@ -70,16 +70,6 @@
     letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mute);
     display: flex; align-items: center; gap: 14px;
   }
-  .live-dot {
-    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-    background: var(--green); animation: pulse 2.2s ease-in-out infinite;
-    vertical-align: middle; margin-right: 8px;
-  }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(74,255,166,0.45); }
-    70% { box-shadow: 0 0 0 8px rgba(74,255,166,0); }
-    100% { box-shadow: 0 0 0 0 rgba(74,255,166,0); }
-  }
   @media (max-width: 720px) {
     .topbar-inner { padding: 12px 18px; gap: 10px; flex-wrap: wrap; }
     .topbar .meta .meta-hide { display: none; }
@@ -275,7 +265,6 @@
     </nav>
     <div class="meta">
       <span class="meta-hide" id="locTime">Los Angeles, CA · —:—</span>
-      <span><span class="live-dot"></span>Available</span>
     </div>
   </div>
 </div>
@@ -518,15 +507,17 @@
   document.getElementById('year').textContent = new Date().getFullYear();
   function fmtTime() {
     try {
-      return new Intl.DateTimeFormat('en-US', {
+      const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/Los_Angeles',
-        hour: 'numeric', minute: '2-digit', hour12: false
-      }).format(new Date());
+        hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short'
+      }).formatToParts(new Date());
+      const get = t => (parts.find(p => p.type === t) || {}).value || '';
+      return get('hour') + ':' + get('minute') + get('dayPeriod').toLowerCase() + ' ' + get('timeZoneName');
     } catch (e) { return '—:—'; }
   }
   function tick() {
     const el = document.getElementById('locTime');
-    if (el) el.textContent = 'Los Angeles, CA · ' + fmtTime() + ' PT';
+    if (el) el.textContent = 'Los Angeles, CA · ' + fmtTime();
   }
   tick();
   setInterval(tick, 30 * 1000);

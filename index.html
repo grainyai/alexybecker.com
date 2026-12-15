@@ -94,17 +94,6 @@
     letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mute);
     display: flex; align-items: center; gap: 14px;
   }
-  .live-dot {
-    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-    background: var(--green);
-    animation: pulse 2.2s ease-in-out infinite;
-    vertical-align: middle; margin-right: 8px;
-  }
-  @keyframes pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(74,255,166,0.45); }
-    70%  { box-shadow: 0 0 0 8px rgba(74,255,166,0); }
-    100% { box-shadow: 0 0 0 0 rgba(74,255,166,0); }
-  }
   @media (max-width: 720px) {
     .topbar-inner { padding: 12px 18px; gap: 10px; flex-wrap: wrap; }
     .topbar .meta .meta-hide { display: none; }
@@ -150,6 +139,23 @@
     display: flex; flex-wrap: wrap; gap: 8px 18px;
   }
   .hero-sub .sep { color: var(--ink-dim); }
+  .hero-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center; gap: 56px;
+  }
+  .hero-grid h1 { font-size: clamp(56px, 8.4vw, 132px); }
+  .hero-photo {
+    width: clamp(240px, 24vw, 320px); aspect-ratio: 1;
+    margin: 0; border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--line-strong); background: #fff;
+    box-shadow: 0 24px 60px -24px rgba(0,0,0,0.7);
+  }
+  .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    .hero-grid h1 { font-size: clamp(56px, 11vw, 156px); }
+    .hero-photo { order: -1; width: 160px; border-radius: 14px; }
+  }
 
   /* THE WORK — manifesto */
   .manifesto {
@@ -429,7 +435,6 @@
   @keyframes rise { to { opacity: 1; transform: translateY(0); } }
   @media (prefers-reduced-motion: reduce) {
     .reveal { opacity: 1; transform: none; animation: none; }
-    .live-dot { animation: none; }
     .cursor { animation: none; }
   }
 </style>
@@ -446,13 +451,13 @@
     </nav>
     <div class="meta">
       <span class="meta-hide" id="locTime">Los Angeles, CA · —:—</span>
-      <span><span class="live-dot"></span>Available</span>
     </div>
   </div>
 </div>
 
 <header class="hero">
-  <div class="wrap">
+  <div class="wrap hero-grid">
+    <div>
     <h1 class="reveal">Chief Marketing<br/>Officer<span class="ital">.</span></h1>
     <p class="hero-lede reveal d1">
       Three-time co-founder. <em>Two decades</em> scaling DTC, marketplaces, and lead generation — through every name the industry has tried to give the work.
@@ -464,6 +469,10 @@
       <span>Retention</span><span class="sep">/</span>
       <span>AI-Native</span>
     </div>
+    </div>
+    <figure class="hero-photo reveal d1">
+      <img src="/images/alex-becker.jpg" alt="Alex Becker" width="400" height="400" />
+    </figure>
   </div>
 </header>
 
@@ -773,15 +782,17 @@
   document.getElementById('year').textContent = new Date().getFullYear();
   function fmtTime() {
     try {
-      return new Intl.DateTimeFormat('en-US', {
+      const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/Los_Angeles',
-        hour: 'numeric', minute: '2-digit', hour12: false
-      }).format(new Date());
+        hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short'
+      }).formatToParts(new Date());
+      const get = t => (parts.find(p => p.type === t) || {}).value || '';
+      return get('hour') + ':' + get('minute') + get('dayPeriod').toLowerCase() + ' ' + get('timeZoneName');
     } catch (e) { return '—:—'; }
   }
   function tick() {
     const el = document.getElementById('locTime');
-    if (el) el.textContent = 'Los Angeles, CA · ' + fmtTime() + ' PT';
+    if (el) el.textContent = 'Los Angeles, CA · ' + fmtTime();
   }
   tick();
   setInterval(tick, 30 * 1000);
